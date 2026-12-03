@@ -8,8 +8,10 @@
     "zh_cn": "管理 Carpet 假人：生成、重启、控制，支持假人组、上线动作记录与可编辑的中文显示名，并提供聊天栏可点击面板。"
   },
   "author": [
-    "DSH"
+    "itooken"
   ],
+  "link": "https://github.com/itooken/FakePlayerManager",
+  "license": "GPL-3.0-or-later",
   "dependencies": {
     "mcdreforged": ">=2.0.0"
   },

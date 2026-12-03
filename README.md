@@ -36,7 +36,11 @@
 
 ## 安装
 
-### 方式一：打包插件
+### 方式一：下载发布包（推荐）
+
+从 [GitHub Releases](https://github.com/itooken/FakePlayerManager/releases/latest) 下载 `FakePlayerManager-v1.2.0.mcdr`，放进 MCDR 的 `plugins/` 目录，执行 `!!MCDR reload plugin fake_player_manager`（或重启 MCDR）。
+
+### 方式二：自行打包
 
 ```bash
 mcdreforged pack -i plugin -o dist
@@ -45,7 +49,7 @@ mcdreforged pack -i plugin -o dist
 
 把 `.mcdr` 文件丢进 MCDR 的 `plugins/` 目录，执行 `!!MCDR reload plugin`。`mcdreforged.plugin.json` 里的 `resources: ["lang"]` 保证 `lang/` 会被打进归档（漏掉它的话 `.mcdr` 里就没有翻译）。
 
-### 方式二：目录插件
+### 方式三：目录插件
 
 把本仓库的 `plugin/` 目录整个复制到 `plugins/fake_player_manager/`：
 
@@ -279,8 +283,17 @@ plugins/
 ```
 mcdr-fakeplayer-manager/
 ├── plugin/                     # 插件本体（可直接拷进 plugins/）
+│   ├── mcdreforged.plugin.json
+│   ├── fake_player_manager/    # Python 包（carpet / config / models / store / manager / commands / ui）
+│   └── lang/                   # en_us.yml / zh_cn.yml
 ├── tests/                      # unittest 单元测试（116 个）
-├── smoke/                      # 真机冒烟（MCDR 配置 + 驱动脚本 + smoke.log）
-├── dist/                       # mcdreforged pack 产物（.mcdr）
+├── smoke/                      # 真机冒烟驱动脚本（run_smoke.py）
+├── dist/                       # mcdreforged pack 产物（发布到 GitHub Releases，不入库）
+├── CHANGELOG.md
+├── LICENSE                     # GPL-3.0
 └── README.md
 ```
+
+## 许可证
+
+本项目以 [GNU General Public License v3.0 or later](LICENSE) 发布。

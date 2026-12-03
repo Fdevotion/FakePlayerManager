@@ -1,0 +1,239 @@
+fake_player_manager:
+  help:
+    summary: 管理 Carpet 假人
+    header: "假人管理器命令："
+    body: |
+      !!fpm                                         - 打开可点击面板
+      !!fpm list                                    - 列出已管理的假人
+      !!fpm info <名字>                             - 查看假人详情
+      !!fpm spawn <名字> [选项]                     - 生成假人并记录
+          选项：gamemode <模式> | dimension <维度>（需配合 at） | at <x> <y> <z> | facing <yaw> <pitch>
+      !!fpm kill <名字>                             - 杀死假人并移除记录
+      !!fpm kill all                                - 杀死所有在线假人
+      !!fpm respawn <名字>                          - 按保存的设置重启假人
+      !!fpm respawn all                             - 重启所有已管理假人
+      !!fpm remove <名字>                           - 从列表移除已离线假人
+      !!fpm use <名字> [once|continuous [interval <tick>]]      - 使用手中物品（右键）
+      !!fpm attack <名字> [once|continuous [interval <tick>]]   - 用手攻击（左键）
+      !!fpm do <名字> <动作>                        - stop/jump/sneak/unsneak/sprint/unsprint/drop/dropStack/swapHands/mount/dismount
+      !!fpm move <名字> <forward|backward|left|right>
+      !!fpm look <名字> <yaw> <pitch>               - 看向绝对角度
+      !!fpm look <名字> <north|south|east|west|up|down>
+      !!fpm turn <名字> <yaw>                       - 相对转身
+      !!fpm goto <名字> <x> <y> <z>                 - 传送假人
+      !!fpm face <名字> <yaw> <pitch>               - 设置朝向并保存
+      !!fpm dimension <名字> <维度>                 - 修改并保存维度（会重启假人）
+      !!fpm gamemode <名字> <模式>                  - 修改并保存游戏模式（会重启假人）
+      !!fpm hotbar <名字> <槽位>                    - 切换快捷栏槽位（0-8）
+      !!fpm shadow <名字> <目标>                    - 让假人跟随玩家
+      !!fpm note <名字> [文字]                      - 设置或清除备注
+      !!fpm display player <名字> [中文名]          - 设置/清除假人的中文显示名
+      !!fpm display group <组名> [中文名]           - 设置/清除假人组的中文显示名
+      !!fpm display member <组名> <名字> [中文名]   - 设置/清除组员的中文显示名
+      !!fpm auto <名字> <on|off>                    - 开服时自动重新上线
+      !!fpm reload                                  - 重新读取 config.json
+
+      中文显示名只影响列表与面板里的显示，实际生成、操作仍用原来的英文名。
+
+      假人组：
+      !!fpm group list                              - 列出所有假人组
+      !!fpm group create <组名>                     - 创建空组
+      !!fpm group delete <组名>                     - 删除没有在线成员的组
+      !!fpm group show <组名>                       - 查看成员、动作记录与按钮
+      !!fpm group add <组名> <名字> [选项]          - 记录成员及其生成位置
+      !!fpm group remove <组名> <名字>              - 从组中移除成员
+      !!fpm group start <组名>                      - 让组内所有假人上线
+      !!fpm group stop <组名>                       - 让组内在线假人全部下线
+      !!fpm group action add <组名> <动作> [once|continuous] [interval <tick>] [delay <秒>]
+      !!fpm group action remove <组名> <序号>       - 删除一条动作记录
+      !!fpm group action clear <组名>               - 清空动作记录
+    group:
+      action: |
+        假人组动作命令：
+          !!fpm group action add <组名> <动作> [once|continuous] [interval <tick>] [delay <秒>]
+          !!fpm group action remove <组名> <序号>
+          !!fpm group action clear <组名>
+  error:
+    permission: "权限不足：需要等级 {0}"
+    server_not_running: 服务器未运行
+    invalid_name: "假人名字 {0} 无效（必须匹配 {1}）"
+    limit_reached: "已达到 {0} 个已管理假人的上限"
+    already_online: "{0} 已经在线"
+    not_managed: "{0} 没有被本插件管理"
+    not_online: "{0} 不在线，请先执行 !!fpm spawn {0}"
+    online_remove: "{0} 在线，先杀死它再移除记录"
+    unknown_action: "未知的假人动作：{0}"
+    invalid_gamemode: "无效的游戏模式：{0}"
+    invalid_dimension: "无效的维度：{0}"
+    invalid_direction: "无效的方向：{0}"
+    invalid_mode: "无效的模式：{0}"
+    invalid_interval: "无效的间隔：{0}（1-200）"
+    invalid_delay: "无效的延迟：{0}（0-60 秒）"
+    look_arguments: look 需要方向，或 yaw 与 pitch
+    invalid_slot: "无效的快捷栏槽位：{0}（0-8）"
+    shadow_self: 假人不能跟随自己
+    internal: "服务端命令执行失败：{0}"
+    option_unknown: "未知的生成选项：{0}"
+    duplicate_option: "生成选项重复：{0}"
+    option_missing_value: "选项 {0} 需要 {1} 个值"
+    invalid_number: "无效的数字：{0}"
+    interval_requires_continuous: interval 只能和 continuous 一起使用
+    facing_requires_position: "facing 需要配合 at <x> <y> <z> 坐标"
+    dimension_requires_position: "把 {0} 切换到维度 {1} 需要已保存的坐标：请用 at <x> <y> <z> 生成，或先执行 !!fpm goto {0} <x> <y> <z>"
+    display_too_long: "显示名太长：最多 {0} 个字符"
+    display_invalid: 显示名不能包含控制字符或换行
+    group_invalid_name: "组名 {0} 无效（必须匹配 {1}）"
+    group_exists: "组 {0} 已存在"
+    group_not_found: "组 {0} 不存在"
+    group_limit: "已达到 {0} 个假人组的上限"
+    group_member_limit: "组 {0} 的成员数已达 {1} 个上限"
+    group_member_not_found: "组 {0} 中没有成员 {1}"
+    group_has_online: "组 {0} 还有在线成员：{1}"
+    group_empty: "组 {0} 还没有成员"
+    group_action_limit: "组 {0} 的动作记录已达 {1} 条上限"
+    group_action_index: "动作序号 {0} 无效（1-{1}）"
+    failure:
+      already_logged_on: "Carpet：{0} 已经登录"
+      logging_on: "Carpet：{0} 正在登录"
+      name_too_long: "Carpet：{0} 的名字太长"
+      banned: "Carpet：{0} 被封禁"
+      outside_world: "Carpet：{0} 无法放在世界外"
+      offline_spawn_disabled: "Carpet：{0} 不存在且在线模式下无法生成（请设 online-mode=false 或预先创建玩家）"
+      not_fake_player: "Carpet：只能操作假人"
+      not_existing: "Carpet：玩家不存在"
+      cannot_shadow: "Carpet：该玩家不能被跟随"
+      invalid_grammar: "Carpet 拒绝了命令：服务端无法解析参数"
+      unknown_dimension: "Carpet 拒绝了命令：未知维度"
+  reply:
+    spawn:
+      requested: "正在生成 {0}：/{1}"
+      success: "{0} 已加入游戏"
+      timeout: "{0} 在 {1} 秒内没有上线确认，请查看服务端控制台与 !!fpm info {0}"
+    kill:
+      requested: "正在移除 {0} ..."
+      success: "{0} 已移除"
+      timeout: "{0} 在 {1} 秒内没有下线确认，请查看 !!fpm info {0}"
+      all: "已向 {0} 个假人发送下线命令"
+    respawn:
+      requested: "正在重启 {0} ..."
+      success: "{0} 已重新上线"
+      timeout: "{0} 在 {1} 秒内没有上线确认"
+      all: "已请求重启 {0} 个假人"
+    remove:
+      done: "{0} 已从管理列表移除"
+    settings:
+      saved: "{0}：{1} 已保存（假人离线中）"
+    restart:
+      requested: "正在重启 {0} 以应用新设置 ..."
+    control:
+      sent: "已向 {0} 发送命令：/{1}"
+    note:
+      saved: "{0} 的备注：{1}"
+    auto:
+      on: "已开启 {0} 的开服自动上线"
+      off: "已关闭 {0} 的开服自动上线"
+    reload:
+      done: 配置已重新加载
+      failed: "重新加载失败：{0}"
+    list:
+      empty: "还没有假人，用 !!fpm spawn <名字> 创建一个"
+      header: "已管理假人（{0}/{1}）："
+      meta: " @ {0}  {1}  {2}"
+      auto_off: " [自动:关]"
+      footer: "在线：{0}"
+    info:
+      state:
+        online: "（在线）"
+        offline: "（离线）"
+      dimension: "维度：{0}"
+      gamemode: "游戏模式：{0}"
+      position: "位置：{0}"
+      facing: "朝向：{0}"
+      auto_on: 开服自动上线：开
+      auto_off: 开服自动上线：关
+      note: "备注：{0}"
+      created: "创建时间：{0}"
+      display: "显示名：{0}"
+    display:
+      saved: "{0} 的显示名已设为 {1}"
+      cleared: "{0} 的显示名已清除"
+      group_saved: "假人组 {0} 的显示名已设为 {1}"
+      group_cleared: "假人组 {0} 的显示名已清除"
+      member_saved: "组 {0}：成员 {1} 的显示名已设为 {2}"
+      member_cleared: "组 {0}：成员 {1} 的显示名已清除"
+    group:
+      created: "已创建假人组 {0}"
+      deleted: "已删除假人组 {0}"
+      list:
+        header: "假人组（{0}/{1}）："
+        meta: " {0} 个成员，{1} 条动作，{2} 在线"
+        empty: "还没有假人组，用 !!fpm group create <组名> 创建一个"
+      show:
+        meta: " {0} 个成员，{1} 在线，{2} 条动作"
+        members: "成员（{0}/{1}）："
+        empty_members: "  （还没有成员，用 !!fpm group add <组名> <名字> ...）"
+        actions: "动作记录（{0}/{1}）："
+        empty_actions: "  （还没有动作，用 !!fpm group action add <组名> use continuous interval 20 delay 1）"
+      member_added: "组 {0}：已添加成员 {1}"
+      member_updated: "组 {0}：已更新成员 {1}"
+      member_removed: "组 {0}：已移除成员 {1}"
+      start: "组 {0}：已请求 {1}/{2} 个假人上线"
+      stop: "组 {0}：已让 {1} 个假人下线"
+      stop.none: "组 {0}：没有在线成员"
+      action_added: "组 {0}：已记录动作 #{1} {2} {3}（每 {4} tick，延迟 {5} 秒）"
+      action_removed: "组 {0}：已删除动作 #{1} {2}"
+      actions_cleared: "组 {0}：已清空 {1} 条动作"
+  ui:
+    title: 假人管理器
+    panel.summary: "在线 {0}/{1} · 假人组 {2}/{3}"
+    players: 假人列表
+    groups: 假人组
+    help: 帮助
+    reload: 重载配置
+    spawn: 上线
+    kill: 下线
+    respawn: 重启
+    remove: 移除
+    details: 详情
+    back: 返回
+    back_groups: 返回组列表
+    start_group: 整组上线
+    stop_group: 整组下线
+    delete: 删除
+    create_group: 新建组
+    add_action: 添加动作
+    clear_actions: 清空动作
+    add_member: 添加成员
+    auto_on: 自动开
+    auto_off: 自动关
+    respawn_all: 全部重启
+    kill_all: 全部下线
+    rename: 改名
+    hover:
+      players: 查看所有已管理的假人
+      groups: 管理假人组
+      help: 查看命令帮助
+      reload: 重新读取 config.json
+      kill: 杀死这个假人
+      respawn: 重启这个假人
+      spawn: 生成这个假人
+      remove: 从列表忘掉这个离线假人
+      details: 查看详情与操作按钮
+      respawn_all: 重启所有已管理假人
+      kill_all: 杀死所有在线假人
+      auto: 切换开服自动上线
+      back: 返回管理面板
+      back_groups: 返回假人组列表
+      start_group: 让组内所有成员上线
+      stop_group: 让组内在线成员全部下线
+      group_details: 查看成员与动作记录
+      delete_group: 删除这个空组
+      create_group: 点击后输入新组名
+      group_remove_member: 从组中移除这个成员
+      group_remove_action: 删除这条动作记录
+      add_action: 点击后输入动作、模式、间隔、延迟
+      clear_actions: 删除全部动作记录
+      add_member: 点击后输入假人名字
+      rename_player: 为假人设置中文显示名
+      rename_group: 为假人组设置中文显示名
+      rename_member: 为组员设置中文显示名

@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local smoke test runtime (MCDR install, server jar, world, logs)
+smoke/mcdr/
+smoke/*.log
+
+# Local scratch / reference material
+_tmp/
+_reference/
+tmp*/
+
+# Build output (published as release assets instead)
+dist/
+*.mcdr

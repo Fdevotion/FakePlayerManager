@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "fake_player_manager",
+  "version": "1.2.0",
+  "name": "Fake Player Manager",
+  "description": {
+    "en_us": "Manage Carpet fake players: spawn, respawn, control, group them, record join actions and give everyone an editable display name - all through clickable chat panels.",
+    "zh_cn": "管理 Carpet 假人：生成、重启、控制，支持假人组、上线动作记录与可编辑的中文显示名，并提供聊天栏可点击面板。"
+  },
+  "author": [
+    "DSH"
+  ],
+  "dependencies": {
+    "mcdreforged": ">=2.0.0"
+  },
+  "entrypoint": "fake_player_manager",
+  "requirements_file": null,
+  "resources": [
+    "lang"
+  ]
+}

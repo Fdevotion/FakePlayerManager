@@ -1,0 +1,239 @@
+fake_player_manager:
+  help:
+    summary: Manage Carpet fake players
+    header: "Fake Player Manager commands:"
+    body: |
+      !!fpm                                         - open the clickable panel
+      !!fpm list                                    - list managed fake players
+      !!fpm info <name>                             - show the details of a fake player
+      !!fpm spawn <name> [options]                  - spawn a fake player and remember it
+          options: gamemode <gm> | dimension <dim> (needs at) | at <x> <y> <z> | facing <yaw> <pitch>
+      !!fpm kill <name>                             - kill a fake player and forget it
+      !!fpm kill all                                - kill every online fake player
+      !!fpm respawn <name>                          - restart a fake player with its saved settings
+      !!fpm respawn all                             - restart every managed fake player
+      !!fpm remove <name>                           - remove an offline fake player from the list
+      !!fpm use <name> [once|continuous [interval <ticks>]]      - use the held item
+      !!fpm attack <name> [once|continuous [interval <ticks>]]   - attack with the held item
+      !!fpm do <name> <action>                      - stop/jump/sneak/unsneak/sprint/unsprint/drop/dropStack/swapHands/mount/dismount
+      !!fpm move <name> <forward|backward|left|right>
+      !!fpm look <name> <yaw> <pitch>               - look at absolute angles
+      !!fpm look <name> <north|south|east|west|up|down>
+      !!fpm turn <name> <yaw>                       - turn by a relative angle
+      !!fpm goto <name> <x> <y> <z>                 - teleport the fake player
+      !!fpm face <name> <yaw> <pitch>               - set the look direction and save it
+      !!fpm dimension <name> <dimension>            - change and remember the dimension (restarts it)
+      !!fpm gamemode <name> <gm>                    - change and remember the gamemode (restarts it)
+      !!fpm hotbar <name> <slot>                    - select a hotbar slot (0-8)
+      !!fpm shadow <name> <target>                  - make a fake player shadow another player
+      !!fpm note <name> [text]                      - set or clear a note
+      !!fpm display player <name> [display name]    - set/clear a fake player's display name
+      !!fpm display group <group> [display name]    - set/clear a group's display name
+      !!fpm display member <group> <name> [name]    - set/clear a member's display name
+      !!fpm auto <name> <on|off>                    - auto respawn on server startup
+      !!fpm reload                                  - reload config.json
+
+      Display names only change what the panels show; commands still use the real name.
+
+      Groups:
+      !!fpm group list                              - list every fake player group
+      !!fpm group create <group>                    - create an empty group
+      !!fpm group delete <group>                    - delete a group without online members
+      !!fpm group show <group>                      - members, recorded actions and buttons
+      !!fpm group add <group> <name> [options]      - record a member and its spawn position
+      !!fpm group remove <group> <name>             - remove a member from a group
+      !!fpm group start <group>                     - spawn every member of the group
+      !!fpm group stop <group>                      - kill every online member of the group
+      !!fpm group action add <group> <action> [once|continuous] [interval <ticks>] [delay <seconds>]
+      !!fpm group action remove <group> <index>     - remove one recorded action
+      !!fpm group action clear <group>              - remove every recorded action
+    group:
+      action: |
+        Group action commands:
+          !!fpm group action add <group> <action> [once|continuous] [interval <ticks>] [delay <seconds>]
+          !!fpm group action remove <group> <index>
+          !!fpm group action clear <group>
+  error:
+    permission: "Permission denied: level {0} is required"
+    server_not_running: The server is not running
+    invalid_name: "Invalid fake player name {0} (it must match {1})"
+    limit_reached: "The limit of {0} managed fake players has been reached"
+    already_online: "{0} is already online"
+    not_managed: "{0} is not managed by this plugin"
+    not_online: "{0} is not online, use !!fpm spawn {0} first"
+    online_remove: "{0} is online, kill it before removing it"
+    unknown_action: "Unknown fake player action: {0}"
+    invalid_gamemode: "Invalid gamemode: {0}"
+    invalid_dimension: "Invalid dimension: {0}"
+    invalid_direction: "Invalid direction: {0}"
+    invalid_mode: "Invalid mode: {0}"
+    invalid_interval: "Invalid interval: {0} (1-200)"
+    invalid_delay: "Invalid delay: {0} (0-60 seconds)"
+    look_arguments: look needs either a direction or yaw + pitch
+    invalid_slot: "Invalid hotbar slot: {0} (0-8)"
+    shadow_self: A fake player cannot shadow itself
+    internal: "The server command failed: {0}"
+    option_unknown: "Unknown spawn option: {0}"
+    duplicate_option: "Spawn option given twice: {0}"
+    option_missing_value: "Option {0} needs {1} value(s)"
+    invalid_number: "Invalid number: {0}"
+    interval_requires_continuous: interval can only be used together with continuous
+    facing_requires_position: "facing needs at <x> <y> <z> coordinates"
+    dimension_requires_position: "Changing the dimension of {0} to {1} needs saved coordinates: spawn it with at <x> <y> <z>, or run !!fpm goto {0} <x> <y> <z> first"
+    display_too_long: "Display name is too long: {0} characters at most"
+    display_invalid: A display name cannot contain control characters or line breaks
+    group_invalid_name: "Invalid group name {0} (it must match {1})"
+    group_exists: "Group {0} already exists"
+    group_not_found: "Group {0} does not exist"
+    group_limit: "The limit of {0} fake player groups has been reached"
+    group_member_limit: "Group {0} already has {1} members"
+    group_member_not_found: "Group {0} has no member {1}"
+    group_has_online: "Group {0} still has online members: {1}"
+    group_empty: "Group {0} has no members yet"
+    group_action_limit: "Group {0} already has {1} recorded actions"
+    group_action_index: "Invalid action number {0} (1-{1})"
+    failure:
+      already_logged_on: "Carpet: {0} is already logged on"
+      logging_on: "Carpet: {0} is currently logging on"
+      name_too_long: "Carpet: the name of {0} is too long"
+      banned: "Carpet: {0} is banned on this server"
+      outside_world: "Carpet: {0} cannot be placed outside of the world"
+      offline_spawn_disabled: "Carpet: {0} does not exist and cannot spawn in online mode (set online-mode=false or pre-create the player)"
+      not_fake_player: "Carpet: only fake players can be moved or killed"
+      not_existing: "Carpet: the player does not exist"
+      cannot_shadow: "Carpet: this player cannot be shadowed"
+      invalid_grammar: "Carpet rejected the command: the server could not parse the arguments"
+      unknown_dimension: "Carpet rejected the command: unknown dimension"
+  reply:
+    spawn:
+      requested: "Spawning {0}: /{1}"
+      success: "{0} joined the game"
+      timeout: "No join confirmation for {0} after {1}s, check the server console and !!fpm info {0}"
+    kill:
+      requested: "Killing {0} ..."
+      success: "{0} has been removed"
+      timeout: "No leave confirmation for {0} after {1}s, check !!fpm info {0}"
+      all: "Kill command sent for {0} fake player(s)"
+    respawn:
+      requested: "Respawning {0} ..."
+      success: "{0} is back online"
+      timeout: "No join confirmation for {0} after {1}s"
+      all: "Respawn requested for {0} fake player(s)"
+    remove:
+      done: "{0} removed from the managed list"
+    settings:
+      saved: "{0}: {1} saved (the fake player is offline)"
+    restart:
+      requested: "Restarting {0} to apply the new settings ..."
+    control:
+      sent: "Command sent for {0}: /{1}"
+    note:
+      saved: "Note of {0}: {1}"
+    auto:
+      on: "Auto respawn enabled for {0}"
+      off: "Auto respawn disabled for {0}"
+    reload:
+      done: Configuration reloaded
+      failed: "Reload failed: {0}"
+    list:
+      empty: "No fake player is managed yet, use !!fpm spawn <name> to create one"
+      header: "Managed fake players ({0}/{1}):"
+      meta: " @ {0}  {1}  {2}"
+      auto_off: " [auto:off]"
+      footer: "Online: {0}"
+    info:
+      state:
+        online: "(online)"
+        offline: "(offline)"
+      dimension: "Dimension: {0}"
+      gamemode: "Gamemode: {0}"
+      position: "Position: {0}"
+      facing: "Facing: {0}"
+      auto_on: "Auto respawn on server start: on"
+      auto_off: "Auto respawn on server start: off"
+      note: "Note: {0}"
+      created: "Created: {0}"
+      display: "Display name: {0}"
+    display:
+      saved: "Display name of {0} set to {1}"
+      cleared: "Display name of {0} cleared"
+      group_saved: "Display name of group {0} set to {1}"
+      group_cleared: "Display name of group {0} cleared"
+      member_saved: "Group {0}: display name of member {1} set to {2}"
+      member_cleared: "Group {0}: display name of member {1} cleared"
+    group:
+      created: "Group {0} created"
+      deleted: "Group {0} deleted"
+      list:
+        header: "Fake player groups ({0}/{1}):"
+        meta: " {0} member(s), {1} action(s), {2} online"
+        empty: "No fake player group yet, use !!fpm group create <name>"
+      show:
+        meta: " {0} member(s), {1} online, {2} action(s)"
+        members: "Members ({0}/{1}):"
+        empty_members: "  (no member yet, use !!fpm group add <group> <name> ...)"
+        actions: "Recorded actions ({0}/{1}):"
+        empty_actions: "  (no action yet, use !!fpm group action add <group> use continuous interval 20 delay 1)"
+      member_added: "Group {0}: member {1} added"
+      member_updated: "Group {0}: member {1} updated"
+      member_removed: "Group {0}: member {1} removed"
+      start: "Group {0}: requested {1}/{2} fake player(s)"
+      stop: "Group {0}: stopped {1} fake player(s)"
+      stop.none: "Group {0}: no member is online"
+      action_added: "Group {0}: action #{1} {2} {3} (every {4}t, delay {5}s) recorded"
+      action_removed: "Group {0}: action #{1} {2} removed"
+      actions_cleared: "Group {0}: {1} action(s) cleared"
+  ui:
+    title: Fake Player Manager
+    panel.summary: "Online {0}/{1} · groups {2}/{3}"
+    players: Players
+    groups: Groups
+    help: Help
+    reload: Reload
+    spawn: Spawn
+    kill: Kill
+    respawn: Restart
+    remove: Remove
+    details: Details
+    back: Back
+    back_groups: Back to groups
+    start_group: Start group
+    stop_group: Stop group
+    delete: Delete
+    create_group: New group
+    add_action: Add action
+    clear_actions: Clear actions
+    add_member: Add member
+    auto_on: Auto on
+    auto_off: Auto off
+    respawn_all: Restart all
+    kill_all: Kill all
+    rename: Rename
+    hover:
+      players: Show every managed fake player
+      groups: Manage fake player groups
+      help: Show the command help
+      reload: Reload config.json
+      kill: Kill this fake player
+      respawn: Restart this fake player
+      spawn: Spawn this fake player
+      remove: Forget this offline fake player
+      details: Show details and action buttons
+      respawn_all: Restart every managed fake player
+      kill_all: Kill every online fake player
+      auto: Toggle auto respawn on server start
+      back: Back to the manager panel
+      back_groups: Back to the group list
+      start_group: Spawn every member of this group
+      stop_group: Kill every online member of this group
+      group_details: Show members and recorded actions
+      delete_group: Delete this empty group
+      create_group: Click, then type the new group name
+      group_remove_member: Remove this member from the group
+      group_remove_action: Remove this recorded action
+      add_action: Click, then type action mode interval delay
+      clear_actions: Remove every recorded action
+      add_member: Click, then type the fake player name
+      rename_player: Set a custom display name for this fake player
+      rename_group: Set a custom display name for this group
+      rename_member: Set a custom display name for this member
